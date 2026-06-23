@@ -1,0 +1,64 @@
+-- // Full Combined Script - DHL V3 + Lxst Additions
+loadstring(game:HttpGet("https://raw.githubusercontent.com/lllxst/DaHood-Lock-V3/refs/heads/main/DHLV3"))()
+
+-- Wait for the original menu to load
+task.wait(1.8)
+
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+-- ==================== FLOOR CHECK ====================
+local FloorCheck = {Enabled = false}
+
+-- Auto unlock from dead players
+RunService.RenderStepped:Connect(function()
+    if not FloorCheck.Enabled then return end
+    if not Config or not Config.Target then return end
+    
+    local targetChar = Config.Target.Character
+    if targetChar then
+        local hum = targetChar:FindFirstChild("Humanoid")
+        if hum and hum.Health <= 0 then
+            Config.Target = nil
+        end
+    end
+end)
+
+-- ==================== FLOOR CHECK TOGGLE (Z KEY + BUTTON) ====================
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if input.KeyCode == Enum.KeyCode.Z then
+        FloorCheck.Enabled = not FloorCheck.Enabled
+        print("Floor Check:", FloorCheck.Enabled and "ON" or "OFF")
+    end
+end)
+
+-- Try to add toggle button under Wall Check
+task.spawn(function()
+    task.wait(2)
+    for _, v in pairs(CoreGui:GetDescendants()) do
+        if v:IsA("TextButton") and v.Text:find("Wall Check") then
+            local parentFrame = v.Parent
+            
+            local floorToggle = Instance.new("TextButton")
+            floorToggle.Size = UDim2.new(1, -20, 0, 45)
+            floorToggle.Position = UDim2.new(0, 10, 1, 15)
+            floorToggle.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+            floorToggle.Text = "Floor Check: OFF"
+            floorToggle.TextColor3 = Color3.new(1,1,1)
+            floorToggle.Font = Enum.Font.GothamBold
+            floorToggle.TextSize = 16
+            floorToggle.Parent = parentFrame
+            Instance.new("UICorner", floorToggle).CornerRadius = UDim.new(0, 8)
+
+            floorToggle.MouseButton1Click:Connect(function()
+                FloorCheck.Enabled = not FloorCheck.Enabled
+                floorToggle.Text = "Floor Check: " .. (FloorCheck.Enabled and "ON" or "OFF")
+                floorToggle.BackgroundColor3 = FloorCheck.Enabled and Color3.fromRGB(0, 170, 80) or Color3.fromRGB(30, 30, 30)
+            end)
+            
+            break
+        end
+    end
+end)
